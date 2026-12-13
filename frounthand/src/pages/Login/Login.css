@@ -259,7 +259,8 @@
   filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
 }
 
-.password-toggle-btn {
+.password-toggle-btn,
+.password-toggle {
   position: absolute;
   right: 12px;
   background: none;
@@ -274,7 +275,8 @@
   z-index: 2;
 }
 
-.password-toggle-btn:hover {
+.password-toggle-btn:hover,
+.password-toggle:hover {
   color: var(--aero-cyan);
 }
 
@@ -340,7 +342,8 @@
   margin-top: 16px;
 }
 
-.toggle-btn {
+.toggle-btn,
+.toggle-link {
   background: none;
   border: none;
   color: var(--aero-cyan);
@@ -353,9 +356,190 @@
   transition: color 0.2s ease;
 }
 
-.toggle-btn:hover {
+.toggle-btn:hover,
+.toggle-link:hover {
   color: #38bdf8;
   text-decoration: underline;
+}
+
+/* Demo Account Quick Access Panel */
+.demo-access-box {
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.demo-access-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.demo-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: #070a14;
+  background: var(--aero-cyan);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.demo-hint {
+  font-size: 11px;
+  color: var(--aero-text-secondary);
+}
+
+.demo-creds-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(7, 10, 20, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.demo-creds-row > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-cred-label {
+  color: var(--aero-text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.demo-creds-row code {
+  color: var(--aero-cyan);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.demo-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+}
+
+.demo-fill-btn,
+.demo-login-btn {
+  height: 36px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.demo-fill-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--aero-text-primary);
+}
+
+.demo-fill-btn:hover {
+  background: rgba(0, 229, 255, 0.12);
+  border-color: var(--aero-cyan);
+}
+
+.demo-login-btn {
+  background: rgba(0, 230, 118, 0.14);
+  border: 1px solid rgba(0, 230, 118, 0.45);
+  color: #69f0ae;
+}
+
+.demo-login-btn:hover {
+  background: rgba(0, 230, 118, 0.24);
+  transform: translateY(-1px);
+}
+
+.warning-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  color: var(--aero-cyan);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.remember-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--aero-text-secondary);
+  cursor: pointer;
+}
+
+.caps-lock-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fbbf24;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  background: var(--aero-cyan);
+  transition: width 0.2s ease;
+}
+
+.strength-weak .strength-fill { background: #ef4444; }
+.strength-fair .strength-fill { background: #f59e0b; }
+.strength-strong .strength-fill { background: #10b981; }
+
+.strength-label {
+  font-size: 11px;
+  color: var(--aero-text-secondary);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Offline Resilience Notification Banner */

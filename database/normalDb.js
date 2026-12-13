@@ -124,8 +124,10 @@ class User {
   static async findOne(query = {}) {
     let match = null;
     if (query.email) {
-      const qEmail = query.email.trim().toLowerCase();
-      match = cache.users.find(u => u.email.toLowerCase() === qEmail);
+      const qIdentifier = query.email.trim().toLowerCase();
+      match = cache.users.find(
+        u => u.email.toLowerCase() === qIdentifier || u.username.toLowerCase() === qIdentifier
+      );
     } else if (query.id || query._id) {
       const qId = query.id || query._id;
       match = cache.users.find(u => u.id === qId);

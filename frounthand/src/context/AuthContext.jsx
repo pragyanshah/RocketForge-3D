@@ -35,11 +35,15 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const res = await fetch('http://localhost:5000/api/auth/login', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('offline');
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.msg || 'Authentication failed');
@@ -51,12 +55,13 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.warn('Backend auth issue, entering demo fallback:', err.message);
       if (err.message.includes('Failed to fetch') || err.message.includes('offline') || err.message.includes('Load failed')) {
-        // Safe developer fallback if MongoDB or Express is not active
-        const username = email.split('@')[0];
+        // Safe developer fallback if backend API is not active
+        const rawName = email.includes('@') ? email.split('@')[0] : email;
+        const username = rawName.trim() || 'Commander';
         const mockUser = { 
           id: 'mock-cadet', 
           username: username.charAt(0).toUpperCase() + username.slice(1), 
-          email, 
+          email: email.includes('@') ? email : `${username.toLowerCase()}@aerolaunch.com`, 
           xp: 150, 
           rank: 'Flight Cadet' 
         };
@@ -70,11 +75,15 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (email, password) => {
     try {
-      const res = await fetch('http://localhost:5000/api/auth/register', {
+      const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('offline');
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.msg || 'Registration failed');
@@ -87,7 +96,8 @@ export const AuthProvider = ({ children }) => {
       console.warn('Backend register issue, entering demo fallback:', err.message);
       if (err.message.includes('Failed to fetch') || err.message.includes('offline') || err.message.includes('Load failed')) {
         // Fallback
-        const username = email.split('@')[0];
+        const rawName = email.includes('@') ? email.split('@')[0] : email;
+        const username = rawName.trim() || 'Cadet';
         const mockUser = { 
           id: 'mock-cadet', 
           username: username.charAt(0).toUpperCase() + username.slice(1), 
@@ -106,7 +116,7 @@ export const AuthProvider = ({ children }) => {
   const updateXP = async (newXP) => {
     if (!user) return;
     try {
-      const res = await fetch('http://localhost:5000/api/auth/update-xp', {
+      const res = await fetch('/api/auth/update-xp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: user.email, xp: newXP })

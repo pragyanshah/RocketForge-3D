@@ -143,6 +143,11 @@ cp .env.example .env
 ```
 
 > **Note:** An external MongoDB server is **not required** out of the box—the backend uses `database/normalDb.js` (`database/aerolaunch_data.json`) automatically with pre-seeded demo profiles.
+>
+> **Demo Login Credentials (`/login`):**
+> - **Username / Email:** `commander` *(or `commander@aerolaunch.com`)*
+> - **Password:** `commander123`
+> - Or click **Quick Demo Login** directly on the sign-in screen.
 
 ### 3. Run Both Servers
 Start the Express backend (`http://localhost:5000`):

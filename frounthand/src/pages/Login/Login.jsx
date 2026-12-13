@@ -2,8 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Rocket, Lock, Mail, ArrowRight, ShieldAlert,
-  Eye, EyeOff, Loader2, AlertTriangle, RefreshCw
+  Rocket, Lock, User, ArrowRight, ShieldAlert,
+  Eye, EyeOff, Loader2, AlertTriangle, Zap
 } from 'lucide-react';
 import * as THREE from 'three';
 import './Login.css';
@@ -299,6 +299,11 @@ function getPasswordStrength(password) {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEMO_CREDENTIALS = {
+  username: 'commander',
+  email: 'commander@aerolaunch.com',
+  password: 'commander123',
+};
 
 const Login = () => {
   const { login, register } = useAuth();
@@ -313,37 +318,18 @@ const Login = () => {
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [error, setError] = useState('');
   const [warning, setWarning] = useState('');
-  const [captchaCode, setCaptchaCode] = useState('');
-  const [captchaInput, setCaptchaInput] = useState('');
-
-  const generateCaptcha = useCallback(() => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 5; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setCaptchaCode(code);
-  }, []);
-
-  useEffect(() => {
-    generateCaptcha();
-    const interval = setInterval(() => {
-      generateCaptcha();
-    }, 60000); // 1 minute
-    return () => clearInterval(interval);
-  }, [generateCaptcha]);
 
   const mountRef = useRef(null);
   const emailInputRef = useRef(null);
 
   useCyberPlexus(mountRef);
 
-  // Autofocus email field on mount, and whenever switching login/register
+  // Autofocus identifier field on mount, and whenever switching login/register
   useEffect(() => {
     emailInputRef.current?.focus();
   }, [isRegistering]);
 
-  // Restore remembered email from a prior visit
+  // Restore remembered user/email from a prior visit
   useEffect(() => {
     const saved = localStorage.getItem('aerolaunch_remembered_email');
     if (saved) {
@@ -361,43 +347,34 @@ const Login = () => {
   }, []);
 
   const validate = () => {
-    if (!email || !password) {
-      setError('Credentials entry missing.');
+    const identifier = email.trim();
+    if (!identifier || !password) {
+      setError('Please enter both username/email and password.');
       return false;
     }
-    if (!EMAIL_PATTERN.test(email)) {
-      setError('Invalid mail sign format.');
+    if (isRegistering && !EMAIL_PATTERN.test(identifier)) {
+      setError('Please enter a valid email address to register.');
       return false;
     }
     if (isRegistering && password.length < 6) {
-      setError('Access key must be at least 6 characters.');
-      return false;
-    }
-    if (captchaInput.trim().toUpperCase() !== captchaCode) {
-      setError('Security key (Captcha) verification failed.');
-      generateCaptcha();
-      setCaptchaInput('');
+      setError('Password must be at least 6 characters.');
       return false;
     }
     return true;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const performAuth = async (identifier, secret, registerMode = false) => {
     setError('');
     setWarning('');
-
-    if (!validate()) return;
-
     setIsSubmitting(true);
     try {
-      const result = isRegistering
-        ? await register(email, password)
-        : await login(email, password);
+      const result = registerMode
+        ? await register(identifier.trim(), secret)
+        : await login(identifier.trim(), secret);
 
       if (result.success) {
         if (rememberMe) {
-          localStorage.setItem('aerolaunch_remembered_email', email);
+          localStorage.setItem('aerolaunch_remembered_email', identifier.trim());
         } else {
           localStorage.removeItem('aerolaunch_remembered_email');
         }
@@ -411,11 +388,35 @@ const Login = () => {
       } else {
         setError(result.error || 'Authentication rejected.');
       }
-    } catch (err) {
+    } catch {
       setError('Uplink failed. Check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setWarning('');
+
+    if (!validate()) return;
+    await performAuth(email, password, isRegistering);
+  };
+
+  const handleFillDemo = () => {
+    setIsRegistering(false);
+    setError('');
+    setWarning('');
+    setEmail(DEMO_CREDENTIALS.username);
+    setPassword(DEMO_CREDENTIALS.password);
+  };
+
+  const handleInstantDemoLogin = async () => {
+    setIsRegistering(false);
+    setEmail(DEMO_CREDENTIALS.username);
+    setPassword(DEMO_CREDENTIALS.password);
+    await performAuth(DEMO_CREDENTIALS.username, DEMO_CREDENTIALS.password, false);
   };
 
   return (
@@ -430,10 +431,48 @@ const Login = () => {
           <h2 data-text="AeroLaunch Core">AeroLaunch Core</h2>
           <p>
             {isRegistering
-              ? 'Register cadet profile with MongoDB database authentication.'
-              : 'Sign in to access 3D Workshop and Flight Telemetry.'}
+              ? 'Create a cadet profile for 3D Rocket Design and Flight Telemetry.'
+              : 'Sign in to access the 3D Rocket Workshop and Flight Telemetry.'}
           </p>
         </div>
+
+        {!isRegistering && (
+          <div className="demo-access-box">
+            <div className="demo-access-header">
+              <span className="demo-badge">DEMO ACCESS</span>
+              <span className="demo-hint">Instant visitor sign-in</span>
+            </div>
+            <div className="demo-creds-row">
+              <div>
+                <span className="demo-cred-label">User</span>
+                <code>{DEMO_CREDENTIALS.username}</code>
+              </div>
+              <div>
+                <span className="demo-cred-label">Password</span>
+                <code>{DEMO_CREDENTIALS.password}</code>
+              </div>
+            </div>
+            <div className="demo-actions">
+              <button
+                type="button"
+                className="demo-fill-btn"
+                onClick={handleFillDemo}
+                disabled={isSubmitting}
+              >
+                Fill Credentials
+              </button>
+              <button
+                type="button"
+                className="demo-login-btn"
+                onClick={handleInstantDemoLogin}
+                disabled={isSubmitting}
+              >
+                <Zap size={14} />
+                <span>Quick Demo Login</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="login-form" noValidate>
           {/* aria-live region announces messages to screen readers as they appear */}
@@ -452,17 +491,17 @@ const Login = () => {
           </div>
 
           <div className="input-group">
-            <label htmlFor="email">Cadet Mail Sign</label>
+            <label htmlFor="email">{isRegistering ? 'Cadet Email' : 'Username or Email'}</label>
             <div className="input-wrapper">
-              <Mail className="input-icon" size={18} />
+              <User className="input-icon" size={18} />
               <input
                 ref={emailInputRef}
-                type="email"
+                type={isRegistering ? 'email' : 'text'}
                 id="email"
-                placeholder="cadet@aerolaunch.com"
+                placeholder={isRegistering ? 'cadet@aerolaunch.com' : 'commander or commander@aerolaunch.com'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
+                autoComplete={isRegistering ? 'email' : 'username'}
                 disabled={isSubmitting}
                 required
               />
@@ -470,7 +509,7 @@ const Login = () => {
           </div>
 
           <div className="input-group">
-            <label htmlFor="password">Access Secret Key</label>
+            <label htmlFor="password">Password</label>
             <div className="input-wrapper">
               <Lock className="input-icon" size={18} />
               <input
@@ -524,54 +563,19 @@ const Login = () => {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 disabled={isSubmitting}
               />
-              <span>Remember this mail sign</span>
+              <span>Remember my username</span>
             </label>
-          </div>
-
-          {/* Captcha Security Check */}
-          <div className="input-group">
-            <label htmlFor="captcha">Security Verification Key</label>
-            <div className="captcha-row">
-              <div 
-                className="captcha-code-box" 
-                title="Verification code changes every 1 minute"
-              >
-                {captchaCode}
-              </div>
-              <button
-                type="button"
-                className="captcha-refresh-btn"
-                onClick={generateCaptcha}
-                title="Generate new security key"
-                disabled={isSubmitting}
-              >
-                <RefreshCw size={16} />
-              </button>
-            </div>
-            <div className="input-wrapper">
-              <Lock className="input-icon" size={18} style={{ opacity: 0.5 }} />
-              <input
-                type="text"
-                id="captcha"
-                placeholder="Enter 5-character key above"
-                value={captchaInput}
-                onChange={(e) => setCaptchaInput(e.target.value)}
-                disabled={isSubmitting}
-                style={{ paddingLeft: '44px' }}
-                required
-              />
-            </div>
           </div>
 
           <button type="submit" className="submit-btn" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <Loader2 className="spin" size={18} />
-                {isRegistering ? 'Registering…' : 'Linking…'}
+                {isRegistering ? 'Registering…' : 'Signing in…'}
               </>
             ) : (
               <>
-                {isRegistering ? 'Register Cadet Profile' : 'Link Operations HUD'}
+                {isRegistering ? 'Register Cadet Profile' : 'Sign In to Workshop'}
                 <ArrowRight size={18} />
               </>
             )}
@@ -580,6 +584,7 @@ const Login = () => {
 
         <div className="login-toggle">
           <button
+            type="button"
             className="toggle-link"
             onClick={() => {
               setIsRegistering((v) => !v);
@@ -595,7 +600,7 @@ const Login = () => {
         </div>
 
         <div className="login-footer">
-          <p>MongoDB Persistent Storage: Active // Hashed credentials</p>
+          <p>Local Auth Storage: Active // Demo & Custom Cadet Profiles</p>
         </div>
       </div>
     </div>
