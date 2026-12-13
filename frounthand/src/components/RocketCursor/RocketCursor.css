@@ -1,0 +1,137 @@
+/* ══════════════════════════════════════════════════════════════
+   FUTURISTIC AEROSPACE ROCKET CURSOR & FLIGHT FX
+   ══════════════════════════════════════════════════════════════ */
+
+/* Hide default cursor on interactive desktop screens */
+@media (pointer: fine) {
+  body,
+  a,
+  button,
+  [role="button"],
+  .clickable,
+  .fleet-card,
+  .fps-item,
+  .palette-card-item,
+  .v-chip,
+  .vp-act-btn {
+    cursor: none !important;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  textarea {
+    cursor: text !important;
+  }
+}
+
+/* Background Particle Plume & Blast Canvas */
+.rocket-cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 99998;
+}
+
+/* Main Rocket Cursor DOM Container */
+/* The tip of the nose is at (16, 2) — pinned to the mouse coordinate */
+.rocket-cursor-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  margin-top: -2px;
+  margin-left: -16px;
+  pointer-events: none;
+  z-index: 99999;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 16px 2px;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+/* Rocket SVG Graphic */
+.rocket-cursor-svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 7px rgba(0, 229, 255, 0.75)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: 16px 2px;
+}
+
+/* Animated Thruster Flame */
+.rocket-cursor-flame {
+  transform-origin: 16px 23px;
+  animation: thrusterPulse 0.12s infinite alternate ease-in-out;
+}
+
+@keyframes thrusterPulse {
+  0% {
+    transform: scaleY(0.9) scaleX(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(1.35) scaleX(1.05);
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #ff7b00);
+  }
+}
+
+/* Ghost Mode Over Text (Prevents Blocking Reading) */
+.rocket-cursor-wrapper.over-text {
+  opacity: 0.4;
+}
+
+/* Hover Over Interactive Target (High Thrust Mode) */
+.rocket-cursor-wrapper.hovered .rocket-cursor-svg {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 12px #00e5ff) drop-shadow(0 0 5px #a855f7);
+}
+
+.rocket-cursor-wrapper.hovered .rocket-cursor-flame {
+  animation-duration: 0.08s;
+  transform: scaleY(1.6);
+  filter: drop-shadow(0 0 8px #00e5ff);
+}
+
+/* Click / Touch Down (Ignition Blast Recoil) */
+.rocket-cursor-wrapper.clicking .rocket-cursor-svg {
+  transform: scale(0.9) translateY(2px);
+  filter: drop-shadow(0 0 16px #ff6600) drop-shadow(0 0 8px #00e5ff);
+}
+
+/* Targeting Reticle Halo on Hover */
+.rocket-cursor-reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px dashed rgba(0, 229, 255, 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6) rotate(0deg);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.rocket-cursor-wrapper.hovered .rocket-cursor-reticle {
+  opacity: 1;
+  transform: scale(1) rotate(45deg);
+  animation: reticleSpin 6s linear infinite;
+}
+
+@keyframes reticleSpin {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1) rotate(360deg);
+  }
+}

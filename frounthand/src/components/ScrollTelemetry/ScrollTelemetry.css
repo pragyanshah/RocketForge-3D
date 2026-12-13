@@ -1,0 +1,679 @@
+/* ═══════════════════════════════════════════════════════════════
+   ScrollTelemetry.css — Aerospace Ascent Telemetry Rail HUD
+   Interactive Drag & Flight Simulation HUD · Dark Aerospace Studio
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Ambient Background Particle Canvas ────────────────────── */
+.scroll-ambient-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.75;
+}
+
+/* ── Floating Launcher Badge (Shown When HUD is Closed) ────── */
+.alt-hud-launcher-badge {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 996;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(10, 15, 30, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 99px;
+  color: #f8fafc;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 229, 255, 0.25);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.alt-hud-launcher-badge:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: #00e5ff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 229, 255, 0.45);
+}
+
+.hud-badge-icon {
+  font-size: 14px;
+  animation: badge-rocket-float 2.5s infinite ease-in-out;
+}
+
+@keyframes badge-rocket-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.hud-badge-label {
+  color: #00e5ff;
+  letter-spacing: 0.5px;
+}
+
+.hud-badge-alt {
+  background: rgba(0, 229, 255, 0.14);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: #38bdf8;
+  font-size: 10px;
+}
+
+/* ── Main Right-Edge Telemetry Spine ────────────────────────── */
+.scroll-telemetry-spine {
+  position: fixed;
+  right: 14px;
+  top: 82px;
+  bottom: 24px;
+  width: 66px;
+  background: rgba(8, 12, 26, 0.88);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  border-radius: 34px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 229, 255, 0.08);
+  z-index: 995;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px 12px;
+  user-select: none;
+  touch-action: none;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.scroll-telemetry-spine:hover {
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(0, 229, 255, 0.15);
+}
+
+.scroll-telemetry-spine.active-flight {
+  border-color: #00e5ff;
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.4), inset 0 0 22px rgba(0, 229, 255, 0.18);
+}
+
+/* ── Collapsed Spine View ──────────────────────────────────── */
+.scroll-telemetry-spine.collapsed {
+  width: 38px;
+  height: 180px;
+  bottom: 24px;
+  top: auto;
+  border-radius: 20px;
+  padding: 8px 4px;
+  background: rgba(8, 12, 26, 0.94);
+  cursor: pointer;
+}
+
+.spine-collapsed-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  flex: 1;
+}
+
+.collapsed-rocket-icon {
+  color: #00e5ff;
+  margin-top: 4px;
+}
+
+.collapsed-alt-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.collapsed-rail-mini {
+  flex: 1;
+  width: 4px;
+  border-radius: 99px;
+  background: rgba(10, 14, 28, 0.9);
+  position: relative;
+  overflow: hidden;
+}
+
+.collapsed-fill-mini {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(to top, #34d399, #00e5ff);
+  border-radius: 99px;
+  transition: height 0.1s linear;
+}
+
+/* ── Top Bar: Cut Click (✕) + Collapse (─) ─────────────────── */
+.spine-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 6px;
+}
+
+.spine-btn-close,
+.spine-btn-collapse {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.spine-btn-close:hover {
+  color: #ff1744;
+  background: rgba(255, 23, 68, 0.15);
+}
+
+.spine-btn-collapse:hover {
+  color: #00e5ff;
+  background: rgba(0, 229, 255, 0.12);
+}
+
+/* ── Spine Header ──────────────────────────────────────────── */
+.spine-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 6px;
+  line-height: 1.1;
+  width: 100%;
+}
+
+.spine-header-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #34d399;
+}
+
+.status-dot.pulsing {
+  background-color: #00e5ff;
+  box-shadow: 0 0 8px #00e5ff;
+  animation: dot-pulse 0.8s infinite alternate;
+}
+
+@keyframes dot-pulse {
+  from { opacity: 0.5; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.3); }
+}
+
+.spine-title {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #00e5ff;
+  letter-spacing: 0.8px;
+}
+
+.spine-sub {
+  font-size: 7px;
+  color: #64748b;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* ── Live Flight Event Notification Toast ──────────────────── */
+.spine-event-toast {
+  position: absolute;
+  right: 76px;
+  top: 14px;
+  background: rgba(10, 16, 32, 0.95);
+  border: 1px solid #00e5ff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 229, 255, 0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: event-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1000;
+}
+
+@keyframes event-slide-in {
+  from { opacity: 0; transform: translateX(12px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* ── Simulation Flight Controls (Launch / Reset) ───────────── */
+.spine-sim-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  width: 100%;
+}
+
+.sim-control-btn {
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 6px;
+  color: #00e5ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 3px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.15s ease;
+}
+
+.sim-control-btn:hover {
+  background: rgba(0, 229, 255, 0.25);
+  border-color: #00e5ff;
+  transform: scale(1.05);
+}
+
+.sim-control-btn.sim-active {
+  background: rgba(255, 123, 0, 0.2);
+  border-color: #ff7b00;
+  color: #ff9933;
+}
+
+.sim-control-btn.reset {
+  padding: 3px 5px;
+  color: #94a3b8;
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sim-control-btn.reset:hover {
+  color: #f8fafc;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+}
+
+/* ── Central Rail Container ────────────────────────────────── */
+.spine-rail-container {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+  margin: 4px 0;
+  touch-action: none;
+}
+
+/* Background Rail Line */
+.spine-rail-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: rgba(30, 41, 59, 0.85);
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Ascending Glowing Fill Line */
+.spine-rail-fill {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(to top, #34d399 0%, #00e5ff 25%, #38bdf8 50%, #818cf8 75%, #ff00d4 100%);
+  border-radius: 99px;
+  box-shadow: 0 0 10px #00e5ff, 0 0 18px rgba(255, 0, 212, 0.5);
+  transition: height 0.06s linear;
+}
+
+/* ── Kármán Line (100km) Demarcation ───────────────────────── */
+.karman-demarcation {
+  position: absolute;
+  bottom: 78%;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.karman-line {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #c084fc, transparent);
+  box-shadow: 0 0 8px #c084fc;
+}
+
+.karman-text {
+  position: absolute;
+  right: -2px;
+  top: -7px;
+  font-size: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  color: #c084fc;
+  background: rgba(10, 14, 28, 0.95);
+  padding: 0 3px;
+  border-radius: 3px;
+  letter-spacing: -0.5px;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+}
+
+.karman-demarcation:hover .karman-text {
+  border-color: #c084fc;
+  box-shadow: 0 0 8px #c084fc;
+}
+
+/* ── Atmospheric Layer Milestones ──────────────────────────── */
+.layer-milestone {
+  position: absolute;
+  left: 4px;
+  transform: translateY(50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: all 0.15s ease;
+  z-index: 4;
+}
+
+.layer-milestone:hover,
+.layer-milestone.active {
+  opacity: 1;
+  transform: translateY(50%) scale(1.1);
+}
+
+.milestone-tick {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  box-shadow: 0 0 6px currentColor;
+  transition: all 0.15s ease;
+}
+
+.layer-milestone:hover .milestone-tick,
+.layer-milestone.active .milestone-tick {
+  transform: scale(1.3);
+}
+
+.milestone-label {
+  font-size: 7.5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  display: none;
+}
+
+.scroll-telemetry-spine:hover .milestone-label {
+  display: block;
+}
+
+/* ── Ascending Rocket Marker ───────────────────────────────── */
+.spine-rocket-marker {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  cursor: grab;
+  touch-action: none;
+  transition: bottom 0.06s linear;
+}
+
+.spine-rocket-marker:active {
+  cursor: grabbing;
+}
+
+.marker-rocket-body {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px #00e5ff);
+  transition: transform 0.15s ease;
+}
+
+.marker-rocket-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.thrust-active .marker-rocket-body {
+  transform: scale(1.18) translateY(-2px);
+  filter: drop-shadow(0 0 14px #00e5ff) drop-shadow(0 0 22px #ff00d4);
+}
+
+.hypersonic .marker-rocket-body {
+  animation: hypersonic-pulse 0.4s infinite alternate;
+}
+
+@keyframes hypersonic-pulse {
+  0% { transform: scale(1.18); filter: drop-shadow(0 0 15px #00e5ff); }
+  100% { transform: scale(1.32); filter: drop-shadow(0 0 25px #ff7b00) drop-shadow(0 0 35px #ff00d4); }
+}
+
+/* Animated Exhaust Flame */
+.marker-exhaust-flame {
+  position: absolute;
+  top: 26px;
+  width: 8px;
+  height: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.flame-core {
+  width: 4px;
+  height: 14px;
+  background: linear-gradient(to bottom, #ffffff 0%, #ff7b00 50%, #ff0044 100%);
+  border-radius: 99px;
+  animation: flame-flicker 0.08s infinite alternate;
+}
+
+.flame-glow {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  background: radial-gradient(circle, rgba(255, 123, 0, 0.75) 0%, rgba(255, 0, 68, 0) 80%);
+  border-radius: 50%;
+}
+
+@keyframes flame-flicker {
+  0% { height: 10px; transform: scaleX(0.85); }
+  100% { height: 18px; transform: scaleX(1.2); }
+}
+
+/* ── Rich Aerospace Telemetry Flyout Card ──────────────────── */
+.marker-telemetry-tooltip {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(6, 11, 24, 0.96);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 229, 255, 0.25);
+  border-radius: 12px;
+  padding: 10px 14px;
+  width: 250px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 100;
+}
+
+.marker-telemetry-tooltip.visible,
+.scroll-telemetry-spine:hover .marker-telemetry-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-6px);
+}
+
+.tt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tt-badge {
+  font-size: 9px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  border: 1px solid;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.5px;
+}
+
+.tt-live-indicator {
+  font-size: 8px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  color: #34d399;
+  letter-spacing: 1px;
+}
+
+.tt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 3px;
+}
+
+.tt-label {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.tt-val {
+  font-weight: 800;
+}
+
+.text-white {
+  color: #f8fafc;
+}
+
+.text-cyan {
+  color: #00e5ff;
+}
+
+.text-dim {
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.tt-desc {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #cbd5e1;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tt-tip {
+  font-size: 9px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  border-radius: 4px;
+  padding: 2px 6px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.4);
+  color: #00e5ff;
+  margin-top: 6px;
+  opacity: 0.85;
+}
+
+/* ── Bottom Surface Milestone (Pad 39A) ────────────────────── */
+.spine-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+
+.spine-footer:hover {
+  background: rgba(0, 229, 255, 0.15);
+  transform: scale(1.05);
+}
+
+.footer-ground-icon {
+  font-size: 11px;
+}
+
+.footer-ground-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 800;
+  color: #34d399;
+  letter-spacing: 0.5px;
+}
+
+/* ── Mobile & Tablet Responsiveness ────────────────────────── */
+@media (max-width: 900px) {
+  .scroll-telemetry-spine {
+    right: 8px;
+    width: 48px;
+    top: 74px;
+    bottom: 16px;
+  }
+  .marker-telemetry-tooltip {
+    display: none;
+  }
+  .sim-control-btn span {
+    display: none;
+  }
+}
+

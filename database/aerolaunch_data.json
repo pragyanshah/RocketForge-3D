@@ -1,0 +1,55 @@
+{
+  "users": [
+    {
+      "id": "usr_pilot_01",
+      "email": "pilot@aerolaunch.com",
+      "username": "pilot",
+      "password": "$2a$10$juaCnKudCwLL9nEkw7D.F.jFzSVOr4lztoYN7Hw7NbnMwaWLWqD8K",
+      "xp": 150,
+      "rank": "Flight Cadet",
+      "createdAt": "2026-11-15T15:27:05.425Z"
+    },
+    {
+      "id": "usr_commander_02",
+      "email": "commander@aerolaunch.com",
+      "username": "commander",
+      "password": "$2a$10$juaCnKudCwLL9nEkw7D.F.DQK8CJd/fB9LJ5yxxomnO4obmLaW6xO",
+      "xp": 250,
+      "rank": "Elite Pilot",
+      "createdAt": "2026-11-15T15:27:05.627Z"
+    },
+    {
+      "id": "usr_mwjco7mf_3u83z",
+      "email": "testcadet@aerolaunch.com",
+      "username": "testcadet",
+      "password": "$2a$10$z0mM.MPpYuOdAXkeJvvQ0uDbn8mOFyCaIopUbQkqFigC3eJwBeZte",
+      "xp": 100,
+      "rank": "Flight Cadet",
+      "createdAt": "2026-11-16T14:19:47.225Z"
+    }
+  ],
+  "flights": [
+    {
+      "id": "flt_init_01",
+      "email": "pilot@aerolaunch.com",
+      "apogee": 184.2,
+      "maxSpeed": 62.4,
+      "flightTime": 24.8,
+      "motorUsed": "Estes C6-5",
+      "parachuteDeployed": true,
+      "landingStatus": "Soft Landing",
+      "createdAt": "2026-11-15T14:27:05.627Z"
+    },
+    {
+      "id": "flt_mwjcrf74_ty5ey",
+      "email": "testcadet@aerolaunch.com",
+      "apogee": 320.5,
+      "maxSpeed": 85.2,
+      "flightTime": 32.1,
+      "motorUsed": "AeroTech G80",
+      "parachuteDeployed": true,
+      "landingStatus": "Soft Landing",
+      "createdAt": "2026-11-16T14:22:17.009Z"
+    }
+  ]
+}

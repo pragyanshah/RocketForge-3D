@@ -1,0 +1,374 @@
+/* ══════════════════════════════════════════════════════════════════════
+   AEROLAUNCH — LOGIN / CADET AUTHENTICATION
+   Aerospace Navy & Cyan Theme (consistent with /components and /learn).
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --aero-cyan: #00e5ff;
+  --aero-blue: #2979ff;
+  --aero-sky: #38bdf8;
+  --aero-green: #00e676;
+  --aero-cyan-glow: rgba(0, 229, 255, 0.35);
+  --aero-blue-glow: rgba(41, 121, 255, 0.25);
+  --aero-dark: #070a14;
+  --aero-card-bg: rgba(13, 18, 32, 0.82);
+  --aero-border: rgba(0, 229, 255, 0.2);
+  --aero-text-primary: #f0f6fc;
+  --aero-text-secondary: #94a3b8;
+  --aero-text-muted: #64748b;
+}
+
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: var(--aero-dark);
+  overflow: hidden;
+  padding: 20px;
+}
+
+/* WebGL 3D Background */
+.login-3d-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Subtle aerospace radar grid overlay */
+.login-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  background: 
+    radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.03) 0%, transparent 70%),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 229, 255, 0.015),
+      rgba(0, 229, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  mix-blend-mode: screen;
+}
+
+/* Ambient glow blobs */
+.login-container::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  background:
+    radial-gradient(circle at 35% 35%, var(--aero-cyan-glow), transparent 55%),
+    radial-gradient(circle at 65% 65%, var(--aero-blue-glow), transparent 55%);
+  pointer-events: none;
+  animation: pulse-glow 7s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.95; }
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px;
+  border-radius: 18px;
+  z-index: 10;
+  position: relative;
+  background: var(--aero-card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--aero-border);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 35px rgba(0, 229, 255, 0.12),
+    inset 0 0 40px rgba(41, 121, 255, 0.05);
+}
+
+/* Animated gradient border trace */
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    var(--aero-cyan),
+    var(--aero-blue),
+    var(--aero-sky),
+    var(--aero-cyan)
+  );
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.65;
+  animation: border-flow 8s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes border-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.15), rgba(41, 121, 255, 0.08));
+  box-shadow:
+    0 0 25px rgba(0, 229, 255, 0.35),
+    0 0 45px rgba(41, 121, 255, 0.2),
+    inset 0 0 20px rgba(0, 229, 255, 0.2);
+  animation: ring-pulse 3s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.35), 0 0 40px rgba(41, 121, 255, 0.2), inset 0 0 15px rgba(0, 229, 255, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(0, 229, 255, 0.6), 0 0 60px rgba(41, 121, 255, 0.35), inset 0 0 25px rgba(0, 229, 255, 0.3);
+  }
+}
+
+.login-logo {
+  color: var(--aero-cyan);
+  filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.8));
+}
+
+.login-header h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+  color: var(--aero-text-primary);
+  text-shadow: 0 0 16px rgba(0, 229, 255, 0.4);
+}
+
+.login-header p {
+  color: var(--aero-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.error-message {
+  background-color: rgba(255, 23, 68, 0.12);
+  border: 1px solid #ff1744;
+  color: #ff8a80;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.input-group label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--aero-text-secondary);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--aero-text-muted);
+  pointer-events: none;
+  transition: color 0.2s ease;
+  z-index: 2;
+}
+
+.input-wrapper input {
+  width: 100%;
+  height: 48px;
+  padding-left: 44px;
+  padding-right: 16px;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 8px;
+  color: var(--aero-text-primary);
+  font-size: 14px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.input-wrapper input::placeholder {
+  color: var(--aero-text-muted);
+}
+
+.input-wrapper input:focus {
+  outline: none;
+  border-color: var(--aero-cyan);
+  background-color: rgba(0, 229, 255, 0.05);
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.35),
+    0 0 18px rgba(0, 229, 255, 0.25);
+}
+
+.input-wrapper input:focus + .input-icon {
+  color: var(--aero-cyan);
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--aero-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+  z-index: 2;
+}
+
+.password-toggle-btn:hover {
+  color: var(--aero-cyan);
+}
+
+.submit-btn {
+  height: 48px;
+  background: linear-gradient(135deg, #00e5ff 0%, #2979ff 100%);
+  color: #070a14;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow:
+    0 4px 18px rgba(0, 229, 255, 0.4),
+    0 0 30px rgba(41, 121, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.submit-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s ease;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 26px rgba(0, 229, 255, 0.55),
+    0 0 40px rgba(41, 121, 255, 0.35);
+}
+
+.submit-btn:hover::before {
+  left: 130%;
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 11px;
+  color: var(--aero-text-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.login-toggle {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  color: var(--aero-cyan);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease;
+}
+
+.toggle-btn:hover {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+/* Offline Resilience Notification Banner */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--aero-cyan);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}

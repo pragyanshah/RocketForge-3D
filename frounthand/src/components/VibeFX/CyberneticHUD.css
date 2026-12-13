@@ -1,0 +1,188 @@
+/* ══════════════════════════════════════════════════════════════
+   CYBERNETIC HUD & FUI TELEMETRY OVERLAY
+   ══════════════════════════════════════════════════════════════ */
+
+.cyber-hud-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Corner Reticle Brackets */
+.hud-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(0, 229, 255, 0.55);
+}
+
+.hud-corner.top-left {
+  top: 18px;
+  left: 18px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.hud-corner.top-right {
+  top: 18px;
+  right: 18px;
+  border-left: none;
+  border-bottom: none;
+}
+
+.hud-corner.bottom-left {
+  bottom: 18px;
+  left: 18px;
+  border-right: none;
+  border-top: none;
+}
+
+.hud-corner.bottom-right {
+  bottom: 18px;
+  right: 18px;
+  border-left: none;
+  border-top: none;
+}
+
+/* Center Targeting Reticle */
+.hud-center-reticle {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.65;
+  transition: opacity 0.3s ease;
+}
+
+.hud-center-reticle:hover {
+  opacity: 0.95;
+}
+
+.reticle-circle-outer {
+  width: 140px;
+  height: 140px;
+  border: 1px dashed rgba(0, 229, 255, 0.4);
+  border-radius: 50%;
+  animation: reticleSpinOuter 20s linear infinite;
+}
+
+@keyframes reticleSpinOuter {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.reticle-circle-inner {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border: 1.5px solid rgba(0, 229, 255, 0.6);
+  border-radius: 50%;
+}
+
+.reticle-axis {
+  position: absolute;
+  background: rgba(0, 229, 255, 0.6);
+}
+
+.reticle-axis.x {
+  width: 160px;
+  height: 1px;
+}
+
+.reticle-axis.y {
+  width: 1px;
+  height: 160px;
+}
+
+.reticle-tag {
+  position: absolute;
+  bottom: -24px;
+  font-family: monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #00e5ff;
+  letter-spacing: 0.12em;
+  background: rgba(4, 16, 30, 0.7);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+/* Left Pitch Ladder */
+.hud-pitch-tape {
+  position: absolute;
+  left: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: monospace;
+  font-size: 10px;
+  color: rgba(0, 229, 255, 0.5);
+  font-weight: 700;
+}
+
+.tape-tick.horizon {
+  color: #00e5ff;
+  font-weight: 800;
+  text-shadow: 0 0 6px #00e5ff;
+}
+
+/* Right Telemetry Tape */
+.hud-telemetry-tape {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(10, 18, 30, 0.65);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  padding: 8px 12px;
+  border-radius: 6px;
+  backdrop-filter: blur(4px);
+}
+
+.hud-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: monospace;
+  font-size: 10.5px;
+}
+
+.stat-label {
+  color: #64748b;
+  font-weight: 700;
+}
+
+.stat-val {
+  color: #00e5ff;
+  font-weight: 800;
+}
+
+/* CRT Scanline effect */
+.hud-scanlines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0),
+    rgba(255,255,255,0) 50%,
+    rgba(0, 0, 0, 0.18) 50%,
+    rgba(0, 0, 0, 0.18)
+  );
+  background-size: 100% 4px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+

@@ -1,0 +1,30 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Express Backend",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backhand/server.js",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Open Web App (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5174",
+      "webRoot": "${workspaceFolder}/frounthand",
+      "preLaunchTask": "Start Frontend (Port 5174)"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch Fullstack App (F5)",
+      "configurations": [
+        "Debug Express Backend",
+        "Open Web App (Chrome)"
+      ]
+    }
+  ]
+}

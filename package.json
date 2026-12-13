@@ -1,0 +1,21 @@
+{
+  "name": "aerolaunch-fullstack",
+  "version": "1.0.0",
+  "description": "AeroLaunch Fullstack Backend and Database Service",
+  "main": "backhand/server.js",
+  "scripts": {
+    "start": "node --max-old-space-size=1024 backhand/server.js",
+    "dev": "start node --max-old-space-size=1024 backhand/server.js && cd frounthand && set NODE_OPTIONS=--max-old-space-size=1024 && npm.cmd run dev"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

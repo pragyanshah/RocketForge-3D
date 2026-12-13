@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroLaunch - 3D Effect Preview V2</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0210; color: #f5e8ff; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+  #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+  .controls {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; gap: 14px; align-items: center;
+    background: rgba(10, 2, 16, 0.85); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 0, 212, 0.25); border-radius: 14px;
+    padding: 14px 28px;
+  }
+  .controls button {
+    background: linear-gradient(90deg, #ff00d4, #7000ff);
+    border: none; color: #fff; padding: 10px 22px; border-radius: 8px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .controls button:hover { transform: translateY(-2px); box-shadow: 0 4px 18px rgba(255,0,212,0.4); }
+  .effect-label {
+    font-size: 15px; font-weight: 700; min-width: 310px; text-align: center;
+    color: #ff00d4; text-shadow: 0 0 12px rgba(255,0,212,0.5);
+  }
+  .effect-num { color: #b399cc; font-weight: 400; font-size: 13px; }
+  .title-bar {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 10; text-align: center;
+    background: rgba(10, 2, 16, 0.7); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,0,212,0.15); border-radius: 10px;
+    padding: 10px 24px;
+  }
+  .title-bar h2 { font-size: 16px; color: #ff00d4; letter-spacing: 1px; }
+  .title-bar p { font-size: 12px; color: #b399cc; margin-top: 2px; }
+  .mouse-hint {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    z-index: 10; font-size: 11px; color: #00e5ff;
+    background: rgba(0,229,255,0.08); padding: 5px 14px; border-radius: 6px;
+    border: 1px solid rgba(0,229,255,0.2); letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="title-bar">
+  <h2>AeroLaunch — Login Background Effect Preview V2</h2>
+  <p>All effects have CURSOR interaction — Move your mouse around!</p>
+</div>
+<div class="mouse-hint">🖱️ Move cursor to interact • Click to ripple</div>
+<div id="canvas-container"></div>
+<div class="controls">
+  <button id="prevBtn">◀ PREV</button>
+  <div class="effect-label">
+    <span class="effect-num" id="effectNum">1 / 15</span><br>
+    <span id="effectName">Loading...</span>
+  </div>
+  <button id="nextBtn">NEXT ▶</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const container = document.getElementById('canvas-container');
+const effectNumEl = document.getElementById('effectNum');
+const effectNameEl = document.getElementById('effectName');
+let currentEffect = 0, cleanup = null;
+let mx = 0, my = 0, clickPulse = 0;
+window.addEventListener('mousemove', e => { mx = (e.clientX/window.innerWidth - 0.5)*2; my = (e.clientY/window.innerHeight - 0.5)*2; });
+window.addEventListener('click', () => { clickPulse = 1; });
+
+const EFFECTS = [
+  { name: 'Space Starfield Warp', fn: effect1 },
+  { name: 'Floating Neon Grid (Tron)', fn: effect2 },
+  { name: 'Orbiting Wireframe Sphere', fn: effect3 },
+  { name: 'DNA Helix Spiral', fn: effect4 },
+  { name: 'Floating Crystal Shards', fn: effect5 },
+  { name: 'Matrix Digital Rain', fn: effect6 },
+  { name: '3D Rocket Launch Pad', fn: effect7 },
+  { name: 'Particle Nebula Cloud', fn: effect8 },
+  { name: 'Electric Lightning Network', fn: effect9 },
+  { name: 'Aurora Borealis', fn: effect10 },
+  { name: 'Magnetic Field Lines', fn: effect11 },
+  { name: 'Vortex Tunnel', fn: effect12 },
+  { name: 'Firefly Swarm', fn: effect13 },
+  { name: 'Gravity Well (Black Hole)', fn: effect14 },
+  { name: 'Pulse Wave Rings', fn: effect15 },
+];
+
+function base() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, w/h, 0.1, 2000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+  const onResize = () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); };
+  window.addEventListener('resize', onResize);
+  return { scene, camera, renderer, kill: () => window.removeEventListener('resize', onResize) };
+}
+
+// ═══ 1: Starfield Warp ═══
+function effect1() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x050510);
+  camera.position.z = 5;
+  const N = 2000, geo = new THREE.BufferGeometry(), pos = new Float32Array(N*3), vel = [];
+  for (let i = 0; i < N; i++) { pos[i*3]=(Math.random()-0.5)*50; pos[i*3+1]=(Math.random()-0.5)*50; pos[i*3+2]=Math.random()*-60; vel.push(0.5+Math.random()*2); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x00e5ff, size: 0.08, transparent: true, opacity: 0.9 })));
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    const p = geo.attributes.position.array;
+    for (let i = 0; i < N; i++) { p[i*3+2] += vel[i]*0.15; if(p[i*3+2]>5){p[i*3+2]=-60;p[i*3]=(Math.random()-0.5)*50;p[i*3+1]=(Math.random()-0.5)*50;} }
+    geo.attributes.position.needsUpdate = true;
+    camera.position.x += (mx*4 - camera.position.x)*0.03;
+    camera.position.y += (-my*3 - camera.position.y)*0.03;
+    camera.lookAt(0,0,-20);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 2: Neon Grid (Tron) ═══
+function effect2() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020008);
+  camera.position.set(0, 8, 15); camera.lookAt(0,0,-30);
+  const gGeo = new THREE.PlaneGeometry(200, 200, 80, 80);
+  const g1 = new THREE.Mesh(gGeo, new THREE.MeshBasicMaterial({ color: 0xff00d4, wireframe: true, transparent: true, opacity: 0.3 }));
+  g1.rotation.x = -Math.PI/2.2; g1.position.y = -4; scene.add(g1);
+  const g2 = new THREE.Mesh(gGeo.clone(), new THREE.MeshBasicMaterial({ color: 0x7000ff, wireframe: true, transparent: true, opacity: 0.15 }));
+  g2.rotation.x = Math.PI/2.2; g2.position.y = 18; scene.add(g2);
+  let off = 0, id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    off += 0.03;
+    g1.position.z = off % 2.5; g2.position.z = off % 2.5;
+    camera.position.x += (mx*6 - camera.position.x)*0.02;
+    camera.position.y += (8 + -my*4 - camera.position.y)*0.02;
+    camera.lookAt(0, 0, -30);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 3: Wireframe Sphere ═══
+function effect3() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x060010);
+  camera.position.z = 6;
+  const s1 = new THREE.Mesh(new THREE.IcosahedronGeometry(2.5,3), new THREE.MeshBasicMaterial({ color: 0xff00d4, wireframe: true, transparent: true, opacity: 0.4 }));
+  const s2 = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2,2), new THREE.MeshBasicMaterial({ color: 0x7000ff, wireframe: true, transparent: true, opacity: 0.2 }));
+  scene.add(s1, s2);
+  const dGeo = new THREE.BufferGeometry(), dp = new Float32Array(400*3);
+  for (let i=0;i<400;i++){const t=Math.random()*Math.PI*2,p2=Math.acos(2*Math.random()-1),r=2.5+Math.random()*0.3;dp[i*3]=r*Math.sin(p2)*Math.cos(t);dp[i*3+1]=r*Math.sin(p2)*Math.sin(t);dp[i*3+2]=r*Math.cos(p2);}
+  dGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dots = new THREE.Points(dGeo, new THREE.PointsMaterial({ color: 0x00e5ff, size: 0.05 }));
+  scene.add(dots);
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    s1.rotation.y += 0.003 + mx*0.005; s1.rotation.x += 0.001 + my*0.003;
+    s2.rotation.y -= 0.002 - mx*0.003; s2.rotation.z += 0.001;
+    dots.rotation.y = s1.rotation.y;
+    camera.position.x += (mx*2 - camera.position.x)*0.03;
+    camera.position.y += (-my*2 - camera.position.y)*0.03;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 4: DNA Helix ═══
+function effect4() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x030012);
+  camera.position.set(0, 0, 12);
+  const group = new THREE.Group(); scene.add(group);
+  const sg = new THREE.SphereGeometry(0.12,8,8);
+  const m1 = new THREE.MeshBasicMaterial({color:0xff00d4}), m2 = new THREE.MeshBasicMaterial({color:0x00e5ff});
+  const lm = new THREE.LineBasicMaterial({color:0x7000ff,transparent:true,opacity:0.4});
+  for (let i=0;i<80;i++){const y=(i-40)*0.35,a=i*0.15;
+    const x1=Math.cos(a)*2,z1=Math.sin(a)*2,x2=Math.cos(a+Math.PI)*2,z2=Math.sin(a+Math.PI)*2;
+    const b1=new THREE.Mesh(sg,m1);b1.position.set(x1,y,z1);group.add(b1);
+    const b2=new THREE.Mesh(sg,m2);b2.position.set(x2,y,z2);group.add(b2);
+    if(i%3===0){const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1,y,z1),new THREE.Vector3(x2,y,z2)]);group.add(new THREE.Line(lg,lm));}
+  }
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    group.rotation.y += 0.008 + mx*0.01;
+    group.rotation.x += my*0.005;
+    camera.position.x += (mx*3 - camera.position.x)*0.02;
+    camera.position.y += (-my*2 - camera.position.y)*0.02;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 5: Crystal Shards ═══
+function effect5() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x050510);
+  camera.position.z = 10;
+  scene.add(new THREE.PointLight(0xff00d4, 2, 30).translateTo ? new THREE.AmbientLight(0x111122) : (() => { const l = new THREE.PointLight(0xff00d4,2,30); l.position.set(5,5,5); return l; })());
+  const l2 = new THREE.PointLight(0x00e5ff,1.5,30); l2.position.set(-5,-3,3); scene.add(l2);
+  scene.add(new THREE.AmbientLight(0x222233,0.5));
+  const geos=[new THREE.OctahedronGeometry(0.5),new THREE.IcosahedronGeometry(0.4),new THREE.TetrahedronGeometry(0.5)];
+  const shards=[];
+  for(let i=0;i<40;i++){
+    const mat=new THREE.MeshStandardMaterial({color:Math.random()>0.5?0xff00d4:0x7000ff,metalness:0.9,roughness:0.1,transparent:true,opacity:0.7});
+    const m=new THREE.Mesh(geos[i%3],mat);
+    m.position.set((Math.random()-0.5)*16,(Math.random()-0.5)*12,(Math.random()-0.5)*8);
+    m.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,0);
+    m.userData={ry:(Math.random()-0.5)*0.02,rx:(Math.random()-0.5)*0.01,dy:(Math.random()-0.5)*0.005,ox:m.position.x,oy:m.position.y};
+    scene.add(m);shards.push(m);
+  }
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    shards.forEach(s=>{s.rotation.y+=s.userData.ry;s.rotation.x+=s.userData.rx;s.position.y+=s.userData.dy;
+      if(s.position.y>7||s.position.y<-7)s.userData.dy*=-1;
+      s.position.x += (s.userData.ox + mx*2 - s.position.x)*0.01;
+      s.position.y += (s.userData.oy + -my*2 - s.position.y)*0.008;
+    });
+    if(clickPulse>0){shards.forEach(s=>{s.scale.setScalar(1+clickPulse*0.3);});clickPulse*=0.92;if(clickPulse<0.01)clickPulse=0;}
+    else shards.forEach(s=>s.scale.setScalar(1));
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 6: Matrix Rain ═══
+function effect6() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x000000);
+  camera.position.z = 15;
+  const cols=60, sGeo=new THREE.PlaneGeometry(0.3,0.3), drops=[];
+  for(let c=0;c<cols;c++){const x=(c-cols/2)*0.45,speed=0.03+Math.random()*0.06,startY=Math.random()*20;
+    for(let r=0;r<5;r++){const b=1-r*0.2;
+      const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(0,b*0.9,b*0.4),transparent:true,opacity:b*0.8});
+      const m=new THREE.Mesh(sGeo,mat);m.position.set(x,startY-r*0.5,0);m.userData={speed,col:c};scene.add(m);drops.push(m);
+  }}
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    drops.forEach(d=>{d.position.y-=d.userData.speed;if(d.position.y<-12)d.position.y=12;});
+    camera.position.x += (mx*5 - camera.position.x)*0.02;
+    camera.position.y += (-my*3 - camera.position.y)*0.02;
+    camera.lookAt(0,0,0);
+    if(clickPulse>0){drops.forEach(d=>{d.userData.speed=0.15;});clickPulse*=0.95;if(clickPulse<0.01){clickPulse=0;drops.forEach(d=>{d.userData.speed=0.03+Math.random()*0.06;});}}
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 7: Rocket Launch Pad ═══
+function effect7() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020210);
+  camera.position.set(6,4,10);camera.lookAt(0,3,0);
+  scene.add(new THREE.AmbientLight(0x334466,0.6));
+  const sp=new THREE.SpotLight(0xffffff,1.5,40,0.5);sp.position.set(5,15,5);scene.add(sp);
+  const sp2=new THREE.PointLight(0xff00d4,1,20);sp2.position.set(-3,1,3);scene.add(sp2);
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:0x1a1a2e,roughness:0.9})).rotateX(-Math.PI/2));
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(2,2,0.3,32),new THREE.MeshStandardMaterial({color:0x333344,metalness:0.8}));pad.position.y=0.15;scene.add(pad);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,5,16),new THREE.MeshStandardMaterial({color:0xddddee,metalness:0.6,roughness:0.3}));body.position.y=2.8;scene.add(body);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(0.4,1.5,16),new THREE.MeshStandardMaterial({color:0xff1744,metalness:0.5}));nose.position.y=6.05;scene.add(nose);
+  for(let i=0;i<4;i++){const fs=new THREE.Shape();fs.moveTo(0,0);fs.lineTo(0.8,0);fs.lineTo(0,1.2);fs.closePath();
+    const fin=new THREE.Mesh(new THREE.ExtrudeGeometry(fs,{depth:0.05,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xff1744,metalness:0.4}));
+    fin.position.set(0.35,0.3,0);const g=new THREE.Group();g.add(fin);g.rotation.y=(i/4)*Math.PI*2;scene.add(g);}
+  const stGeo=new THREE.BufferGeometry(),stp=new Float32Array(500*3);
+  for(let i=0;i<500;i++){stp[i*3]=(Math.random()-0.5)*80;stp[i*3+1]=Math.random()*40+5;stp[i*3+2]=(Math.random()-0.5)*80;}
+  stGeo.setAttribute('position',new THREE.BufferAttribute(stp,3));
+  scene.add(new THREE.Points(stGeo,new THREE.PointsMaterial({color:0xffffff,size:0.1})));
+  let angle=0, id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    angle += 0.003;
+    const r = 12;
+    camera.position.x = Math.cos(angle + mx*0.5) * r;
+    camera.position.z = Math.sin(angle + mx*0.5) * r;
+    camera.position.y = 4 + my * -3;
+    camera.lookAt(0,3,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 8: Nebula Cloud ═══
+function effect8() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020008);
+  camera.position.z = 8;
+  const N=3000, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3), col=new Float32Array(N*3), origPos=new Float32Array(N*3);
+  const pal=[new THREE.Color(0xff00d4),new THREE.Color(0x7000ff),new THREE.Color(0x00e5ff),new THREE.Color(0xa020f0)];
+  for(let i=0;i<N;i++){const t=Math.random()*Math.PI*2,r=1+Math.random()*4,y=(Math.random()-0.5)*3;
+    pos[i*3]=Math.cos(t)*r+(Math.random()-0.5)*1.5;pos[i*3+1]=y+(Math.random()-0.5);pos[i*3+2]=Math.sin(t)*r+(Math.random()-0.5)*1.5;
+    origPos[i*3]=pos[i*3];origPos[i*3+1]=pos[i*3+1];origPos[i*3+2]=pos[i*3+2];
+    const c=pal[Math.floor(Math.random()*pal.length)];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:0.04,vertexColors:true,transparent:true,opacity:0.8}));
+  scene.add(cloud);
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    cloud.rotation.y += 0.002;
+    const p = geo.attributes.position.array;
+    if(clickPulse>0){for(let i=0;i<N;i++){p[i*3]+=((Math.random()-0.5)*0.1)*clickPulse;p[i*3+1]+=((Math.random()-0.5)*0.1)*clickPulse;}clickPulse*=0.93;if(clickPulse<0.01)clickPulse=0;geo.attributes.position.needsUpdate=true;}
+    camera.position.x += (mx*4 - camera.position.x)*0.02;
+    camera.position.y += (-my*3 - camera.position.y)*0.02;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 9: Lightning Network ═══
+function effect9() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020015);
+  camera.position.z = 12;
+  const nodes=[], nGeo=new THREE.SphereGeometry(0.12,8,8), nMat=new THREE.MeshBasicMaterial({color:0x00e5ff});
+  for(let i=0;i<30;i++){const m=new THREE.Mesh(nGeo,nMat);m.position.set((Math.random()-0.5)*16,(Math.random()-0.5)*10,(Math.random()-0.5)*6);
+    m.userData={vx:(Math.random()-0.5)*0.01,vy:(Math.random()-0.5)*0.01};scene.add(m);nodes.push(m);}
+  const lines=[];
+  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){if(Math.random()>0.85){
+    const lg=new THREE.BufferGeometry().setFromPoints([nodes[i].position,nodes[j].position]);
+    const line=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.3}));
+    line.userData={i,j};scene.add(line);lines.push(line);}}
+  let id, frame=0;
+  const anim = () => { id = requestAnimationFrame(anim); frame++;
+    nodes.forEach(n=>{n.position.x+=n.userData.vx;n.position.y+=n.userData.vy;
+      if(Math.abs(n.position.x)>9)n.userData.vx*=-1;if(Math.abs(n.position.y)>6)n.userData.vy*=-1;});
+    lines.forEach(l=>{l.geometry.setFromPoints([nodes[l.userData.i].position.clone(),nodes[l.userData.j].position.clone()]);
+      l.material.opacity=0.15+Math.sin(frame*0.05+l.userData.i)*0.2;});
+    camera.position.x += (mx*5 - camera.position.x)*0.025;
+    camera.position.y += (-my*4 - camera.position.y)*0.025;
+    camera.lookAt(0,0,0);
+    if(clickPulse>0){nodes.forEach(n=>{n.scale.setScalar(1+clickPulse*2);});clickPulse*=0.9;if(clickPulse<0.01){clickPulse=0;nodes.forEach(n=>n.scale.setScalar(1));}}
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 10: Aurora Borealis ═══
+function effect10() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020210);
+  camera.position.set(0,2,8);camera.lookAt(0,4,0);
+  const stGeo=new THREE.BufferGeometry(),sp=new Float32Array(800*3);
+  for(let i=0;i<800;i++){sp[i*3]=(Math.random()-0.5)*60;sp[i*3+1]=Math.random()*30;sp[i*3+2]=-10-Math.random()*40;}
+  stGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  scene.add(new THREE.Points(stGeo,new THREE.PointsMaterial({color:0xffffff,size:0.06})));
+  const ribbons=[],colors=[0x00e676,0x7000ff,0x00e5ff,0xa020f0,0x00c853];
+  for(let r=0;r<5;r++){const pts=[],segs=60;
+    for(let i=0;i<=segs;i++)pts.push(new THREE.Vector3((i-segs/2)*0.4,6+Math.sin(i*0.2)*1.5+r*0.6,-5-r*2));
+    const curve=new THREE.CatmullRomCurve3(pts);
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,60,0.15+r*0.05,8,false),new THREE.MeshBasicMaterial({color:colors[r],transparent:true,opacity:0.2+r*0.03,side:THREE.DoubleSide}));
+    tube.userData={basePts:pts.map(p=>p.clone()),segs};scene.add(tube);ribbons.push(tube);}
+  let id,t=0;
+  const anim = () => { id = requestAnimationFrame(anim); t+=0.015;
+    ribbons.forEach((rb,ri)=>{const pts=rb.userData.basePts.map((p,i)=>new THREE.Vector3(p.x+mx*2,p.y+Math.sin(t*1.5+i*0.15+ri)*0.8,p.z));
+      const curve=new THREE.CatmullRomCurve3(pts);const ng=new THREE.TubeGeometry(curve,60,0.15+ri*0.05,8,false);rb.geometry.dispose();rb.geometry=ng;
+      rb.material.opacity=0.15+Math.sin(t+ri)*0.1;});
+    camera.position.x += (mx*3 - camera.position.x)*0.02;
+    camera.position.y += (2 + -my*2 - camera.position.y)*0.02;
+    camera.lookAt(0,4,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 11: Magnetic Field Lines (NEW) ═══
+function effect11() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x050008);
+  camera.position.z = 14;
+  const group = new THREE.Group(); scene.add(group);
+  const lMat1 = new THREE.LineBasicMaterial({color:0xff00d4,transparent:true,opacity:0.5});
+  const lMat2 = new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:0.5});
+  for(let i=0;i<24;i++){
+    const pts=[];const angle=(i/24)*Math.PI*2;
+    for(let t=0;t<=40;t++){const tt=(t/40)*Math.PI;
+      const r=4+Math.sin(tt)*3;const x=Math.cos(angle)*r*Math.sin(tt);const y=r*Math.cos(tt)-2;const z=Math.sin(angle)*r*Math.sin(tt);
+      pts.push(new THREE.Vector3(x,y,z));}
+    const lg=new THREE.BufferGeometry().setFromPoints(pts);
+    group.add(new THREE.Line(lg,i%2===0?lMat1:lMat2));
+  }
+  // Poles
+  const pGeo=new THREE.SphereGeometry(0.3,16,16);
+  const north=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0xff0044}));north.position.y=5;group.add(north);
+  const south=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:0x0044ff}));south.position.y=-5;group.add(south);
+  // Particles along field lines
+  const pN=200, pGeo2=new THREE.BufferGeometry(), pp=new Float32Array(pN*3);
+  for(let i=0;i<pN;i++){const a=Math.random()*Math.PI*2,tt=Math.random()*Math.PI,r=4+Math.sin(tt)*3;
+    pp[i*3]=Math.cos(a)*r*Math.sin(tt);pp[i*3+1]=r*Math.cos(tt)-2;pp[i*3+2]=Math.sin(a)*r*Math.sin(tt);}
+  pGeo2.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const partSys=new THREE.Points(pGeo2,new THREE.PointsMaterial({color:0xffffff,size:0.06,transparent:true,opacity:0.7}));
+  group.add(partSys);
+  let id;
+  const anim = () => { id = requestAnimationFrame(anim);
+    group.rotation.y += 0.005 + mx*0.015;
+    group.rotation.x += my*0.005;
+    camera.position.x += (mx*4 - camera.position.x)*0.03;
+    camera.position.y += (-my*3 - camera.position.y)*0.03;
+    camera.lookAt(0,0,0);
+    if(clickPulse>0){group.scale.setScalar(1+clickPulse*0.2);clickPulse*=0.92;if(clickPulse<0.01){clickPulse=0;group.scale.setScalar(1);}}
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 12: Vortex Tunnel (NEW) ═══
+function effect12() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x000005);
+  camera.position.z = 0.5;
+  const rings=[],ringCount=40;
+  for(let i=0;i<ringCount;i++){
+    const r=new THREE.Mesh(new THREE.TorusGeometry(2+Math.sin(i*0.2)*0.5,0.03,8,64),
+      new THREE.MeshBasicMaterial({color:i%2===0?0xff00d4:0x00e5ff,transparent:true,opacity:0.4-i*0.008}));
+    r.position.z=-i*1.5;r.userData={baseZ:-i*1.5,rot:i*0.1};scene.add(r);rings.push(r);}
+  let id,t=0;
+  const anim = () => { id = requestAnimationFrame(anim); t+=0.02;
+    rings.forEach((r,i)=>{r.position.z=r.userData.baseZ+((t*3)%(ringCount*1.5));
+      if(r.position.z>1)r.position.z-=ringCount*1.5;
+      r.rotation.z=t+r.userData.rot+mx*2;
+      r.scale.setScalar(1+Math.sin(t+i*0.3)*0.1);});
+    camera.position.x += (mx*1.5 - camera.position.x)*0.04;
+    camera.position.y += (-my*1.5 - camera.position.y)*0.04;
+    camera.lookAt(0,0,-20);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 13: Firefly Swarm (NEW) ═══
+function effect13() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x020a05);
+  camera.position.z = 10;
+  const N=300, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3), sizes=new Float32Array(N);
+  const flyData=[];
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-0.5)*20;pos[i*3+1]=(Math.random()-0.5)*14;pos[i*3+2]=(Math.random()-0.5)*10;
+    sizes[i]=0.08+Math.random()*0.12;
+    flyData.push({vx:(Math.random()-0.5)*0.02,vy:(Math.random()-0.5)*0.02,vz:(Math.random()-0.5)*0.01,phase:Math.random()*Math.PI*2});
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('size',new THREE.BufferAttribute(sizes,1));
+  const mat=new THREE.PointsMaterial({color:0xaaff44,size:0.1,transparent:true,opacity:0.8});
+  const swarm=new THREE.Points(geo,mat);scene.add(swarm);
+  // Faint trees silhouettes (simple cones)
+  for(let i=0;i<10;i++){const tree=new THREE.Mesh(new THREE.ConeGeometry(0.5+Math.random()*0.5,2+Math.random()*2,6),
+    new THREE.MeshBasicMaterial({color:0x0a1a0a}));
+    tree.position.set((Math.random()-0.5)*18,-5-Math.random()*2,-5-Math.random()*5);scene.add(tree);}
+  let id,t=0;
+  const anim = () => { id = requestAnimationFrame(anim); t+=0.01;
+    const p=geo.attributes.position.array;
+    const targetX=mx*8, targetY=-my*6;
+    for(let i=0;i<N;i++){
+      const d=flyData[i];
+      // Attract towards mouse
+      const dx=targetX-p[i*3], dy=targetY-p[i*3+1];
+      d.vx+= dx*0.0001; d.vy+= dy*0.0001;
+      d.vx*=0.99; d.vy*=0.99;
+      p[i*3]+=d.vx; p[i*3+1]+=d.vy; p[i*3+2]+=d.vz;
+      if(Math.abs(p[i*3])>12)d.vx*=-1;if(Math.abs(p[i*3+1])>8)d.vy*=-1;if(Math.abs(p[i*3+2])>6)d.vz*=-1;
+    }
+    geo.attributes.position.needsUpdate=true;
+    mat.opacity=0.5+Math.sin(t*3)*0.3;
+    camera.position.x += (mx*2 - camera.position.x)*0.02;
+    camera.position.y += (-my*1.5 - camera.position.y)*0.02;
+    camera.lookAt(0,0,0);
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 14: Gravity Well / Black Hole (NEW) ═══
+function effect14() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x000000);
+  camera.position.z = 10;
+  // Accretion disk
+  const diskGeo = new THREE.RingGeometry(1.5, 5, 64, 8);
+  const diskMat = new THREE.MeshBasicMaterial({color:0xff6600,transparent:true,opacity:0.3,side:THREE.DoubleSide});
+  const disk = new THREE.Mesh(diskGeo, diskMat);
+  disk.rotation.x = Math.PI/3; scene.add(disk);
+  const disk2 = new THREE.Mesh(new THREE.RingGeometry(1,3.5,64,4), new THREE.MeshBasicMaterial({color:0xff00d4,transparent:true,opacity:0.2,side:THREE.DoubleSide}));
+  disk2.rotation.x = Math.PI/3; scene.add(disk2);
+  // Event horizon
+  const hole = new THREE.Mesh(new THREE.SphereGeometry(1,32,32), new THREE.MeshBasicMaterial({color:0x000000}));
+  scene.add(hole);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(1.1,32,32), new THREE.MeshBasicMaterial({color:0xff4400,transparent:true,opacity:0.15}));
+  scene.add(glow);
+  // Orbiting particles
+  const N=600, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3), pData=[];
+  for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,r=2+Math.random()*4;
+    pos[i*3]=Math.cos(a)*r;pos[i*3+1]=(Math.random()-0.5)*0.5;pos[i*3+2]=Math.sin(a)*r;
+    pData.push({angle:a,radius:r,speed:0.01+Math.random()*0.02,yOff:(Math.random()-0.5)*0.5});}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const particles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xff8800,size:0.05,transparent:true,opacity:0.7}));
+  scene.add(particles);
+  let id,t=0;
+  const anim = () => { id = requestAnimationFrame(anim); t+=0.01;
+    disk.rotation.z += 0.005;
+    disk2.rotation.z -= 0.008;
+    glow.scale.setScalar(1+Math.sin(t*3)*0.05);
+    const p=geo.attributes.position.array;
+    for(let i=0;i<N;i++){const d=pData[i];d.angle+=d.speed;
+      p[i*3]=Math.cos(d.angle)*d.radius;p[i*3+1]=d.yOff*Math.cos(d.angle*2);p[i*3+2]=Math.sin(d.angle)*d.radius;}
+    geo.attributes.position.needsUpdate=true;
+    // Mouse orbits camera
+    camera.position.x += (mx*5 - camera.position.x)*0.025;
+    camera.position.y += (-my*4 - camera.position.y)*0.025;
+    camera.lookAt(0,0,0);
+    if(clickPulse>0){hole.scale.setScalar(1+clickPulse*0.5);glow.material.opacity=0.15+clickPulse*0.4;clickPulse*=0.9;if(clickPulse<0.01){clickPulse=0;hole.scale.setScalar(1);glow.material.opacity=0.15;}}
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ 15: Pulse Wave Rings (NEW) ═══
+function effect15() {
+  const { scene, camera, renderer, kill } = base();
+  scene.background = new THREE.Color(0x030010);
+  camera.position.z = 12;
+  const rings=[], maxRings=15;
+  const spawnRing = (z) => {
+    const r=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.04,8,64),
+      new THREE.MeshBasicMaterial({color:Math.random()>0.5?0xff00d4:0x00e5ff,transparent:true,opacity:0.8}));
+    r.position.z = z || 0;
+    r.userData={born:Date.now(),expanding:true};scene.add(r);rings.push(r);
+  };
+  for(let i=0;i<maxRings;i++) spawnRing(-i*2);
+  // Background particles
+  const N=500, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-0.5)*30;pos[i*3+1]=(Math.random()-0.5)*20;pos[i*3+2]=(Math.random()-0.5)*30;}
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0x6633aa,size:0.04,transparent:true,opacity:0.4})));
+  let id, t=0, spawnTimer=0;
+  const anim = () => { id = requestAnimationFrame(anim); t+=0.016;spawnTimer+=0.016;
+    if(spawnTimer>0.4){spawnTimer=0;if(rings.length<50)spawnRing(0);}
+    for(let i=rings.length-1;i>=0;i--){const r=rings[i];
+      const scale=r.scale.x;
+      r.scale.setScalar(scale+0.03);
+      r.material.opacity -= 0.004;
+      r.position.x += mx*0.02; r.position.y += -my*0.02;
+      if(r.material.opacity<=0){scene.remove(r);rings.splice(i,1);}}
+    camera.position.x += (mx*3 - camera.position.x)*0.03;
+    camera.position.y += (-my*3 - camera.position.y)*0.03;
+    camera.lookAt(0,0,0);
+    if(clickPulse>0){for(let k=0;k<5;k++)spawnRing(0);clickPulse=0;}
+    renderer.render(scene, camera);
+  }; anim();
+  return () => { cancelAnimationFrame(id); kill(); renderer.dispose(); };
+}
+
+// ═══ NAV ═══
+function loadEffect(idx) {
+  if(cleanup) cleanup();
+  currentEffect = idx;
+  effectNumEl.textContent = `${idx+1} / ${EFFECTS.length}`;
+  effectNameEl.textContent = EFFECTS[idx].name;
+  cleanup = EFFECTS[idx].fn();
+}
+document.getElementById('prevBtn').addEventListener('click', () => loadEffect((currentEffect-1+EFFECTS.length)%EFFECTS.length));
+document.getElementById('nextBtn').addEventListener('click', () => loadEffect((currentEffect+1)%EFFECTS.length));
+loadEffect(0);
+</script>
+</body>
+</html>
